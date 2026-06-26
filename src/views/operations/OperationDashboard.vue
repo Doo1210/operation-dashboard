@@ -42,10 +42,9 @@
       <div class="trend-section__header">
         <div>
           <h2>趋势图</h2>
-          <p>默认展示近 7 天，可切换近 30 天或近 180 天</p>
         </div>
         <el-radio-group v-model="trendRangeDays" size="small" @change="loadTrendData">
-          <el-radio-button :label="7">7天</el-radio-button>
+          <el-radio-button :label="7">近7天</el-radio-button>
           <el-radio-button :label="30">近30天</el-radio-button>
           <el-radio-button :label="180">近180天</el-radio-button>
         </el-radio-group>
@@ -123,8 +122,8 @@ export default {
           desc: '智能体建设状态',
           theme: 'blue',
           items: [
-            { label: '开发中', value: this.summary.developingAgentCount, unit: '个' },
-            { label: '已发布', value: this.summary.publishedAgentCount, unit: '个' }
+            { label: '已发布', value: this.summary.publishedAgentCount, unit: '个' },
+            { label: '开发中', value: this.summary.developingAgentCount, unit: '个' }
           ]
         },
         {
@@ -133,8 +132,8 @@ export default {
           desc: '组件能力建设状态',
           theme: 'cyan',
           items: [
-            { label: '开发中', value: this.summary.developingComponentCount, unit: '个' },
-            { label: '已发布', value: this.summary.publishedComponentCount, unit: '个' }
+            { label: '已发布', value: this.summary.publishedComponentCount, unit: '个' },
+            { label: '开发中', value: this.summary.developingComponentCount, unit: '个' }
           ]
         },
         {
