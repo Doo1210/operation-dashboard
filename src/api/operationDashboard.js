@@ -73,7 +73,6 @@ function buildDailyActiveRecords(params) {
     records.push({
       id: i + 1,
       username: name,
-      account: `user${String(i + 1).padStart(3, '0')}`,
       loginTime: `${date} ${hour}:${minute}:${second}`
     });
   }
@@ -146,7 +145,6 @@ export function exportOperationSummary(params) {
 export function exportDailyActiveUsers(params) {
   const rows = buildDailyActiveRecords(params).map(item => ({
     用户名: item.username,
-    登录账号: item.account,
     登录时间: item.loginTime
   }));
 

@@ -26,7 +26,6 @@
     </div>
     <el-table v-loading="loading" :data="records" height="360" border>
       <el-table-column prop="username" label="用户名" min-width="120" />
-      <el-table-column prop="account" label="登录账号" min-width="130" />
       <el-table-column prop="loginTime" label="登录时间" min-width="180" />
     </el-table>
     <div class="daily-active-dialog__pager">
@@ -89,7 +88,20 @@ export default {
     }
   },
   methods: {
+    formatDate(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    },
+    getDefaultDateRange() {
+      const end = new Date();
+      const start = new Date();
+      start.setMonth(end.getMonth() - 1);
+      return [this.formatDate(start), this.formatDate(end)];
+    },
     handleOpen() {
+      this.innerRange = this.getDefaultDateRange();
       this.pageNum = 1;
       this.loadData();
     },

@@ -178,17 +178,46 @@ export default {
       ];
     },
     userTrendChartOptions() {
+      const registeredAxisRange = this.getAxisRange(this.trend.registeredUsers);
+      const activeAxisRange = this.getAxisRange(this.trend.dailyActiveUsers);
+
       return {
         color: ['#5b6ff5', '#10b981'],
         tooltip: { trigger: 'axis' },
-        legend: { top: 0, right: 8, data: ['注册用户', '日活用户'] },
-        grid: { left: 44, right: 22, top: 42, bottom: 30 },
+        legend: { top: 4, right: 24, data: ['注册用户', '日活用户'] },
+        grid: { left: 58, right: 76, top: 62, bottom: 30 },
         xAxis: { type: 'category', boundaryGap: false, data: this.trend.dates.map(date => this.formatAxisDate(date)), axisTick: { show: false } },
-        yAxis: { type: 'value', name: '人', splitLine: { lineStyle: { type: 'dashed', color: '#e9eef8' } } },
+        yAxis: [
+          {
+            type: 'value',
+            name: '注册用户',
+            position: 'left',
+            scale: true,
+            min: registeredAxisRange.min,
+            max: registeredAxisRange.max,
+            splitNumber: 5,
+            axisLabel: { formatter: value => `${value}人` },
+            splitLine: { lineStyle: { type: 'dashed', color: '#e9eef8' } }
+          },
+          {
+            type: 'value',
+            name: '日活用户',
+            position: 'right',
+            nameLocation: 'end',
+            nameGap: 18,
+            scale: true,
+            min: activeAxisRange.min,
+            max: activeAxisRange.max,
+            splitNumber: 5,
+            axisLabel: { formatter: value => `${value}人` },
+            splitLine: { show: false }
+          }
+        ],
         series: [
           {
             name: '注册用户',
             type: 'line',
+            yAxisIndex: 0,
             smooth: true,
             showSymbol: false,
             data: this.trend.registeredUsers,
@@ -197,6 +226,7 @@ export default {
           {
             name: '日活用户',
             type: 'line',
+            yAxisIndex: 1,
             smooth: true,
             showSymbol: false,
             data: this.trend.dailyActiveUsers,
@@ -206,6 +236,8 @@ export default {
       };
     },
     tokenTrendChartOptions() {
+      const tokenAxisRange = this.getAxisRange(this.trend.modelTokens);
+
       return {
         color: ['#f59e0b'],
         tooltip: {
@@ -216,9 +248,18 @@ export default {
           }
         },
         legend: { top: 0, right: 8, data: ['Token 调用量'] },
-        grid: { left: 54, right: 24, top: 42, bottom: 30 },
+        grid: { left: 68, right: 24, top: 42, bottom: 30 },
         xAxis: { type: 'category', boundaryGap: false, data: this.trend.dates.map(date => this.formatAxisDate(date)), axisTick: { show: false } },
-        yAxis: { type: 'value', name: 'Token', splitLine: { lineStyle: { type: 'dashed', color: '#e9eef8' } }, axisLabel: { formatter: value => this.formatToken(value) } },
+        yAxis: {
+          type: 'value',
+          name: 'Token',
+          scale: true,
+          min: tokenAxisRange.min,
+          max: tokenAxisRange.max,
+          splitNumber: 5,
+          splitLine: { lineStyle: { type: 'dashed', color: '#e9eef8' } },
+          axisLabel: { formatter: value => this.formatToken(value) }
+        },
         series: [
           {
             name: 'Token 调用量',
@@ -267,6 +308,34 @@ export default {
       if (numberValue >= 100000000) return `${(numberValue / 100000000).toFixed(4)} 亿`;
       if (numberValue >= 10000) return `${(numberValue / 10000).toFixed(2)} 万`;
       return numberValue.toLocaleString();
+    },
+    getAxisRange(values, paddingRatio = 0.1) {
+      const numbers = values
+        .map(value => Number(value))
+        .filter(value => Number.isFinite(value));
+
+      if (!numbers.length) {
+        return { min: 0, max: 10 };
+      }
+
+      const minValue = Math.min(...numbers);
+      const maxValue = Math.max(...numbers);
+
+      if (minValue === maxValue) {
+        const padding = Math.max(Math.ceil(maxValue * paddingRatio), 1);
+        return {
+          min: Math.max(0, minValue - padding),
+          max: maxValue + padding
+        };
+      }
+
+      const range = maxValue - minValue;
+      const padding = Math.max(Math.ceil(range * paddingRatio), 1);
+
+      return {
+        min: Math.max(0, Math.floor(minValue - padding)),
+        max: Math.ceil(maxValue + padding)
+      };
     },
     formatAxisDate(date) {
       if (!date) return '';
